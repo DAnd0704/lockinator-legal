@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LockInátor 6000 – Fiók és adatok törlése</title>
+  <style>
+    :root {
+      --bg-void: #0A0614;
+      --bg-top: #1A0B2E;
+      --card: #160E29;
+      --border: #3E246B;
+      --crimson: #FF2E63;
+      --violet: #A855F7;
+      --gold: #F5C451;
+      --ok: #10B981;
+      --muted: #A99BC4;
+      --text: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-void) 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--crimson);
+      background: rgba(255, 46, 99, 0.14);
+      border: 1px solid rgba(255, 46, 99, 0.55);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .info-box {
+      background: rgba(10, 6, 20, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #D8CCF0;
+    }
+
+    .info-box h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .info-box ul {
+      padding-left: 18px;
+      margin-bottom: 10px;
+    }
+
+    .info-box li {
+      margin-bottom: 4px;
+    }
+
+    .retention-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid rgba(62, 36, 107, 0.7);
+      padding-top: 8px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--violet);
+    }
+
+    input::placeholder {
+      color: rgba(169, 155, 196, 0.5);
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #FFFFFF;
+      background: linear-gradient(90deg, var(--crimson), var(--violet));
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .alert.error {
+      display: block;
+      background: rgba(255, 46, 99, 0.14);
+      border: 1px solid var(--crimson);
+      color: #FFD1DC;
+    }
+
+    .alert.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--ok);
+      color: #C6F6E5;
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(62, 36, 107, 0.6);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .footer a {
+      color: var(--violet);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">LockInátor 6000</span>
+    <h1>Fiók végleges törlése</h1>
+    <p class="subtitle">
+      Ezen az oldalon akkor is véglegesen törölheted a LockInátor 6000 fiókodat és az összes szerveren tárolt adatodat, ha már eltávolítottad az alkalmazást a telefonodról.
+    </p>
+
+    <section class="info-box">
+      <h2>Mi kerül azonnal és véglegesen törlésre?</h2>
+      <ul>
+        <li>Bejelentkezési fiókod (e-mail cím, hitelesítési adatok)</li>
+        <li>Profilod, játékosneved, rangod, LP-d, sorozatod és egyedi barátkódod</li>
+        <li>Összes mentett tanulási alkalmad és statisztikád</li>
+        <li>Összes rögzített vizsgád, ZH-d és jegyzeted</li>
+        <li>Összes barátkapcsolatod és függőben lévő kérelmed</li>
+      </ul>
+      <p class="retention-note">
+        <strong>Adatmegőrzés:</strong> A törlés az élő adatbázisból azonnal megtörténik és nem vonható vissza. Nem őrzünk meg személyes profiladatokat; a technikai biztonsági mentések időszakos felülírás során automatikusan elavulnak. Az alkalmazásból közvetlenül is törölheted a fiókodat a <em>Liga → Fiók és összes adat törlése</em> gombbal.
+      </p>
+    </section>
+
+    <form id="deleteForm" novalidate>
+      <div class="field">
+        <label for="email">Fiókhoz tartozó e-mail cím</label>
+        <input id="email" type="email" autocomplete="email" placeholder="pelda@email.hu" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Jelszó</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Add meg a jelszavad" required />
+      </div>
+
+      <div class="field">
+        <label for="confirmText">Megerősítéshez írd be: <strong style="color:#FF2E63;">TÖRLÉS</strong></label>
+        <input id="confirmText" type="text" autocomplete="off" placeholder="TÖRLÉS" maxlength="12" required />
+      </div>
+
+      <button id="submitBtn" class="btn" type="submit" disabled>Fiók és összes adat végleges törlése</button>
+    </form>
+
+    <div id="statusBox" class="alert" role="alert"></div>
+
+    <footer class="footer">
+      LockInátor 6000 • Elfelejtetted a jelszavad vagy segítségre van szükséged?<br />
+      Írj a fejlesztőnek: <a href="mailto:docziandras07@gmail.com">docziandras07@gmail.com</a>
+    </footer>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://rgrjpdgkrmzdjjpbcsmr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_BJfCNX2CVsUpfXXPCf3ZoQ_jLAlEoAN";
+
+    const form = document.getElementById("deleteForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const confirmInput = document.getElementById("confirmText");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function showStatus(type, message) {
+      statusBox.className = "alert " + type;
+      statusBox.textContent = message;
+    }
+
+    function clearStatus() {
+      statusBox.className = "alert";
+      statusBox.textContent = "";
+    }
+
+    function isConfirmed() {
+      const val = confirmInput.value.trim().toUpperCase();
+      return val === "TÖRLÉS" || val === "TORLES";
+    }
+
+    function updateButtonState() {
+      const ready =
+        emailInput.value.trim().includes("@") &&
+        passwordInput.value.length >= 6 &&
+        isConfirmed();
+      submitBtn.disabled = !ready;
+    }
+
+    [emailInput, passwordInput, confirmInput].forEach((el) => {
+      el.addEventListener("input", () => {
+        clearStatus();
+        updateButtonState();
+      });
+    });
+
+    async function readErrorMessage(response, fallback) {
+      try {
+        const data = await response.json();
+        const raw = data.msg || data.error_description || data.message || "";
+        if (/invalid login credentials/i.test(raw)) {
+          return "Hibás e-mail cím vagy jelszó.";
+        }
+        return raw || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (submitBtn.disabled) return;
+
+      clearStatus();
+      submitBtn.disabled = true;
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = "Fiók törlése folyamatban...";
+
+      try {
+        // 1. Hitelesítés a Supabase Auth-tal
+        const authRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            email: emailInput.value.trim(),
+            password: passwordInput.value
+          })
+        });
+
+        if (!authRes.ok) {
+          const msg = await readErrorMessage(authRes, "Sikertelen bejelentkezés. Ellenőrizd az adataidat!");
+          throw new Error(msg);
+        }
+
+        const authData = await authRes.json();
+        const accessToken = authData.access_token;
+        if (!accessToken) {
+          throw new Error("Nem sikerült érvényes munkamenetet létrehozni.");
+        }
+
+        // 2. Végleges fiók- és adattörlés a szerverfüggvénnyel
+        const delRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_my_account`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: "{}"
+        });
+
+        if (!delRes.ok) {
+          const msg = await readErrorMessage(delRes, "Hiba történt a fiók törlése közben.");
+          throw new Error(msg);
+        }
+
+        // Sikeres törlés
+        emailInput.value = "";
+        passwordInput.value = "";
+        confirmInput.value = "";
+        emailInput.disabled = true;
+        passwordInput.disabled = true;
+        confirmInput.disabled = true;
+        submitBtn.textContent = "Fiók törölve ✓";
+        showStatus(
+          "success",
+          "A LockInátor 6000 fiókod és az összes hozzá tartozó adatod véglegesen törölve lett a szerverről."
+        );
+      } catch (err) {
+        const message =
+          err && err.message && !/failed to fetch/i.test(err.message)
+            ? err.message
+            : "Hálózati hiba történt. Ellenőrizd az internetkapcsolatot, majd próbáld újra!";
+        showStatus("error", message);
+        submitBtn.textContent = originalText;
+        updateButtonState();
+      }
+    });
+  </script>
+</body>
+</html>
